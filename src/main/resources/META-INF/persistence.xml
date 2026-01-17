@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <persistence-unit name="gymPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Entity classes -->
+        <class>org.example.gym_app.model.Member</class>
+        <class>org.example.gym_app.model.UserAccount</class>
+        <class>org.example.gym_app.model.Plan</class>
+        <class>org.example.gym_app.model.Subscription</class>
+        <class>org.example.gym_app.model.Payment</class>
+        <class>org.example.gym_app.model.Coach</class>
+        <class>org.example.gym_app.model.Program</class>
+        <class>org.example.gym_app.model.MemberProgram</class>
+        <class>org.example.gym_app.model.Course</class>
+        <class>org.example.gym_app.model.Reservation</class>
+        <class>org.example.gym_app.model.WaitlistEntry</class>
+        <class>org.example.gym_app.model.Invoice</class>
+        <class>org.example.gym_app.model.ClassSession</class>
+        <class>org.example.gym_app.model.Attendance</class>
+
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+
+        <properties>
+            <!-- MySQL/XAMPP Database configuration -->
+            <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/gym_app?createDatabaseIfNotExist=true&amp;useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC"/>
+            <property name="jakarta.persistence.jdbc.user" value="root"/>
+            <property name="jakarta.persistence.jdbc.password" value=""/>
+
+            <!-- Hibernate settings -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+        </properties>
+    </persistence-unit>
+
+</persistence>

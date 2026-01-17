@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GYM PRO - Coach Dashboard</title>
+    <link rel="stylesheet" href="../admin/theme.css">
+    <script src="../admin/common.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="icon">🏋️</div>
+                    <h1>GYM PRO</h1>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="#" class="nav-item active" data-page="dashboard">
+                        <span class="icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Mes Activités</div>
+                    <a href="#" class="nav-item" data-page="my-courses">
+                        <span class="icon">🗓️</span>
+                        <span>Mes Cours</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="my-programs">
+                        <span class="icon">📝</span>
+                        <span>Mes Programmes</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="my-members">
+                        <span class="icon">👥</span>
+                        <span>Mes Membres</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Planning</div>
+                    <a href="#" class="nav-item" data-page="schedule">
+                        <span class="icon">📅</span>
+                        <span>Mon Planning</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="pageTitle">Dashboard Coach</h1>
+                    <p id="pageSubtitle">Bienvenue dans votre espace coach</p>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">C</div>
+                        <div class="user-details">
+                            <div class="name" id="userName">Coach</div>
+                            <div class="role">Coach Fitness</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" onclick="logout()">
+                        <span>🚪</span> Déconnexion
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Content -->
+            <div id="content">
+                <!-- Dashboard Page -->
+                <div id="page-dashboard" class="page active">
+                    <!-- Stats -->
+                    <div class="stats-grid">
+                        <div class="stat-card gold">
+                            <div class="stat-icon">🗓️</div>
+                            <div class="stat-value" id="stat-courses">0</div>
+                            <div class="stat-label">Cours cette semaine</div>
+                        </div>
+                        <div class="stat-card blue">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-value" id="stat-members">0</div>
+                            <div class="stat-label">Membres suivis</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon">📝</div>
+                            <div class="stat-value" id="stat-programs">0</div>
+                            <div class="stat-label">Programmes actifs</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-icon">⭐</div>
+                            <div class="stat-value" id="stat-rating">4.8</div>
+                            <div class="stat-label">Note moyenne</div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Schedule -->
+                    <div class="card" style="margin-bottom: 20px;">
+                        <div class="card-header">
+                            <h3 class="card-title">📅 Cours du jour</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Heure</th>
+                                        <th>Cours</th>
+                                        <th>Salle</th>
+                                        <th>Inscrits</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="today-courses">
+                                    <tr><td colspan="5" class="loading"><div class="spinner"></div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="data-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">👥 Membres récents</h3>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Membre</th>
+                                            <th>Programme</th>
+                                            <th>Progression</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-members">
+                                        <tr><td colspan="3">Chargement...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">📊 Prochains rendez-vous</h3>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Membre</th>
+                                            <th>Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="upcoming-appointments">
+                                        <tr><td colspan="3">Aucun rendez-vous prévu</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Courses Page -->
+                <div id="page-my-courses" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">🗓️ Mes Cours</h3>
+                            <button class="btn btn-gold" onclick="openModal('courseModal')">
+                                <span>➕</span> Proposer un cours
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Titre</th>
+                                        <th>Salle</th>
+                                        <th>Date/Heure</th>
+                                        <th>Capacité</th>
+                                        <th>Inscrits</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="my-courses-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Programs Page -->
+                <div id="page-my-programs" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📝 Mes Programmes d'entraînement</h3>
+                            <button class="btn btn-gold" onclick="openModal('programModal')">
+                                <span>➕</span> Créer un programme
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Objectif</th>
+                                        <th>Durée</th>
+                                        <th>Membres assignés</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="my-programs-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Members Page -->
+                <div id="page-my-members" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">👥 Membres que je suis</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Membre</th>
+                                        <th>Programme</th>
+                                        <th>Début</th>
+                                        <th>Progression</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="my-members-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule Page -->
+                <div id="page-schedule" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📅 Mon Planning Hebdomadaire</h3>
+                        </div>
+                        <div id="weekly-schedule" style="padding: 20px;">
+                            <div class="stats-grid">
+                                <div class="stat-card blue">
+                                    <div class="stat-icon">📆</div>
+                                    <div class="stat-label">Lundi</div>
+                                    <div id="schedule-monday"></div>
+                                </div>
+                                <div class="stat-card blue">
+                                    <div class="stat-icon">📆</div>
+                                    <div class="stat-label">Mardi</div>
+                                    <div id="schedule-tuesday"></div>
+                                </div>
+                                <div class="stat-card blue">
+                                    <div class="stat-icon">📆</div>
+                                    <div class="stat-label">Mercredi</div>
+                                    <div id="schedule-wednesday"></div>
+                                </div>
+                                <div class="stat-card blue">
+                                    <div class="stat-icon">📆</div>
+                                    <div class="stat-label">Jeudi</div>
+                                    <div id="schedule-thursday"></div>
+                                </div>
+                                <div class="stat-card blue">
+                                    <div class="stat-icon">📆</div>
+                                    <div class="stat-label">Vendredi</div>
+                                    <div id="schedule-friday"></div>
+                                </div>
+                                <div class="stat-card gold">
+                                    <div class="stat-icon">📆</div>
+                                    <div class="stat-label">Samedi</div>
+                                    <div id="schedule-saturday"></div>
+                                </div>
+                                <div class="stat-card gold">
+                                    <div class="stat-icon">📆</div>
+                                    <div class="stat-label">Dimanche</div>
+                                    <div id="schedule-sunday"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Course Modal -->
+    <div class="modal-overlay" id="courseModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🗓️ Proposer un Cours</h3>
+                <button class="modal-close" onclick="closeModal('courseModal')">&times;</button>
+            </div>
+            <form id="courseForm">
+                <div class="form-group">
+                    <label class="form-label">Titre du cours</label>
+                    <input type="text" class="form-control" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Salle</label>
+                    <input type="text" class="form-control" name="room" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Capacité</label>
+                    <input type="number" class="form-control" name="capacity" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date et heure</label>
+                    <input type="datetime-local" class="form-control" name="scheduledAt" required>
+                </div>
+                <button type="submit" class="btn btn-gold" style="width:100%">
+                    <span>✓</span> Créer le cours
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Program Modal -->
+    <div class="modal-overlay" id="programModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">📝 Créer un Programme</h3>
+                <button class="modal-close" onclick="closeModal('programModal')">&times;</button>
+            </div>
+            <form id="programForm">
+                <div class="form-group">
+                    <label class="form-label">Nom du programme</label>
+                    <input type="text" class="form-control" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Objectif</label>
+                    <select class="form-control" name="objective">
+                        <option value="PRISE_MASSE">Prise de masse</option>
+                        <option value="SECHE">Sèche</option>
+                        <option value="FORCE">Force</option>
+                        <option value="ENDURANCE">Endurance</option>
+                        <option value="BIEN_ETRE">Bien-être</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Durée (semaines)</label>
+                    <input type="number" class="form-control" name="durationWeeks" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" name="description" rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn btn-gold" style="width:100%">
+                    <span>✓</span> Créer le programme
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign Program Modal -->
+    <div class="modal-overlay" id="assignModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">👤 Assigner à un membre</h3>
+                <button class="modal-close" onclick="closeModal('assignModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Rechercher un membre</label>
+                <input type="text" class="form-control" id="assignSearch" placeholder="Tapez un nom ou email">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Sélectionner le membre</label>
+                <select class="form-control" id="assignMemberSelect" size="6"></select>
+            </div>
+            <button class="btn btn-gold" style="width:100%" onclick="confirmAssignProgram()">Assigner</button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar .fill {
+            height: 100%;
+            background: var(--gradient-gold);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+    </style>
+
+    <script>
+        let assignProgramId = null;
+        let cachedMembers = [];
+
+        // Check auth
+        if (!ensureAuth()) {
+            window.location.href = window.APP_BASE_PATH + '/admin/login.html';
+        }
+
+        // Show user info
+        const user = getCurrentUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.username;
+            document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+        }
+
+        // Page navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            const page = document.getElementById('page-' + pageName);
+            if (page) page.classList.add('active');
+
+            const nav = document.querySelector(`.nav-item[data-page="${pageName}"]`);
+            if (nav) nav.classList.add('active');
+
+            const titles = {
+                'dashboard': ['Dashboard Coach', 'Vue d\'ensemble de vos activités'],
+                'my-courses': ['Mes Cours', 'Gérez vos cours collectifs'],
+                'my-programs': ['Mes Programmes', 'Vos programmes d\'entraînement'],
+                'my-members': ['Mes Membres', 'Membres que vous suivez'],
+                'schedule': ['Mon Planning', 'Votre planning hebdomadaire']
+            };
+            if (titles[pageName]) {
+                document.getElementById('pageTitle').textContent = titles[pageName][0];
+                document.getElementById('pageSubtitle').textContent = titles[pageName][1];
+            }
+
+            loadPageData(pageName);
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage(item.dataset.page);
+            });
+        });
+
+        // Modal functions
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.classList.remove('active');
+            });
+        });
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // Load data
+        async function loadPageData(page) {
+            try {
+                switch(page) {
+                    case 'dashboard': await loadDashboard(); break;
+                    case 'my-courses': await loadMyCourses(); break;
+                    case 'my-programs': await loadMyPrograms(); break;
+                    case 'my-members': await loadMyMembers(); break;
+                    case 'schedule': await loadSchedule(); break;
+                }
+            } catch (e) {
+                console.error('Error loading:', e);
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const [courses, programs, memberPrograms] = await Promise.all([
+                    request('GET', '/courses').catch(() => []),
+                    request('GET', '/programs').catch(() => []),
+                    request('GET', '/member-programs').catch(() => [])
+                ]);
+
+                document.getElementById('stat-courses').textContent = courses.length;
+                document.getElementById('stat-programs').textContent = programs.length;
+                document.getElementById('stat-members').textContent = memberPrograms.length;
+
+                // Today's courses
+                document.getElementById('today-courses').innerHTML = courses.length ?
+                    courses.slice(0, 5).map(c => `
+                        <tr>
+                            <td>${c.scheduledAt || '09:00'}</td>
+                            <td><strong>${c.title}</strong></td>
+                            <td>${c.room || '-'}</td>
+                            <td>${c.enrolledCount || 0}/${c.capacity || 20}</td>
+                            <td><span class="badge badge-success">Confirmé</span></td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="5">Aucun cours aujourd\'hui</td></tr>';
+
+                // Recent members
+                document.getElementById('recent-members').innerHTML = memberPrograms.length ?
+                    memberPrograms.slice(0, 5).map(mp => `
+                        <tr>
+                            <td>${mp.member?.firstName || ''} ${mp.member?.lastName || ''}</td>
+                            <td>${mp.program?.name || '-'}</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="fill" style="width: ${mp.progress || 50}%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="3">Aucun membre suivi</td></tr>';
+            } catch (e) {
+                console.error('Dashboard error:', e);
+            }
+        }
+
+        async function loadMyCourses() {
+            try {
+                const courses = await request('GET', '/courses');
+                document.getElementById('my-courses-list').innerHTML = courses.length ?
+                    courses.map(c => `
+                        <tr>
+                            <td><strong>${c.title}</strong></td>
+                            <td>${c.room || '-'}</td>
+                            <td>${c.scheduledAt || '-'}</td>
+                            <td>${c.capacity || 0}</td>
+                            <td>${c.enrolledCount || 0}</td>
+                            <td class="actions">
+                                <button class="btn btn-sm btn-outline" onclick="editCourse(${c.id})">✏️</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteCourse(${c.id})">🗑️</button>
+                            </td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="6">Aucun cours</td></tr>';
+            } catch (e) {
+                document.getElementById('my-courses-list').innerHTML = '<tr><td colspan="6">Erreur</td></tr>';
+            }
+        }
+
+        async function loadMyPrograms() {
+            try {
+                const programs = await request('GET', '/programs');
+                document.getElementById('my-programs-list').innerHTML = programs.length ?
+                    programs.map(p => `
+                        <tr>
+                            <td><strong>${p.name}</strong></td>
+                            <td><span class="badge badge-info">${p.objective || '-'}</span></td>
+                            <td>${p.durationWeeks || 0} semaines</td>
+                            <td>${p.memberCount || 0}</td>
+                            <td class="actions">
+                                <button class="btn btn-sm btn-outline" onclick="editProgram(${p.id})">✏️</button>
+                                <button class="btn btn-sm btn-gold" onclick="assignProgram(${p.id})">👤 Assigner</button>
+                            </td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="5">Aucun programme</td></tr>';
+            } catch (e) {
+                document.getElementById('my-programs-list').innerHTML = '<tr><td colspan="5">Erreur</td></tr>';
+            }
+        }
+
+        async function loadMyMembers() {
+            try {
+                const memberPrograms = await request('GET', '/member-programs');
+                document.getElementById('my-members-list').innerHTML = memberPrograms.length ?
+                    memberPrograms.map(mp => `
+                        <tr>
+                            <td><strong>${mp.member?.firstName || ''} ${mp.member?.lastName || ''}</strong></td>
+                            <td>${mp.program?.name || '-'}</td>
+                            <td>${mp.startDate || '-'}</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="fill" style="width: ${mp.progress || 0}%"></div>
+                                </div>
+                                <small>${mp.progress || 0}%</small>
+                            </td>
+                            <td class="actions">
+                                <button class="btn btn-sm btn-gold">📊 Suivi</button>
+                            </td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="5">Aucun membre suivi</td></tr>';
+            } catch (e) {
+                document.getElementById('my-members-list').innerHTML = '<tr><td colspan="5">Erreur</td></tr>';
+            }
+        }
+
+        async function loadSchedule() {
+            try {
+                const courses = await request('GET', '/courses');
+                const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                days.forEach(day => {
+                    const el = document.getElementById('schedule-' + day);
+                    if (el) el.innerHTML = '<p style="color:var(--text-muted)">Pas de cours</p>';
+                });
+                // Simple mock - in real app, filter by day
+                if (courses.length > 0) {
+                    document.getElementById('schedule-monday').innerHTML = courses.slice(0,2).map(c => `<p><strong>${c.title}</strong></p>`).join('');
+                }
+            } catch (e) {
+                console.error('Schedule error:', e);
+            }
+        }
+
+        // Form submissions
+        document.getElementById('courseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = Object.fromEntries(new FormData(form));
+            data.capacity = parseInt(data.capacity);
+            const editId = form.dataset.editId;
+
+            try {
+                if (editId) {
+                    await request('PUT', '/courses/' + editId, data);
+                    showToast('Cours modifié avec succès');
+                    delete form.dataset.editId;
+                } else {
+                    await request('POST', '/courses', data);
+                    showToast('Cours créé avec succès');
+                }
+                closeModal('courseModal');
+                form.reset();
+                loadMyCourses();
+            } catch (err) {
+                showToast('Erreur: ' + err.message, 'error');
+            }
+        });
+
+        document.getElementById('programForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = Object.fromEntries(new FormData(form));
+            data.durationWeeks = parseInt(data.durationWeeks);
+            const editId = form.dataset.editId;
+
+            try {
+                if (editId) {
+                    await request('PUT', '/programs/' + editId, data);
+                    showToast('Programme modifié avec succès');
+                    delete form.dataset.editId;
+                } else {
+                    await request('POST', '/programs', data);
+                    showToast('Programme créé avec succès');
+                }
+                closeModal('programModal');
+                form.reset();
+                loadMyPrograms();
+            } catch (err) {
+                showToast('Erreur: ' + err.message, 'error');
+            }
+        });
+
+        document.getElementById('assignSearch').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = cachedMembers.filter(m => `${m.firstName} ${m.lastName} ${m.email}`.toLowerCase().includes(term));
+            populateAssignSelect(filtered);
+        });
+
+        // Edit course
+        async function editCourse(id) {
+            try {
+                const course = await request('GET', '/courses/' + id);
+                openModal('courseModal');
+                document.querySelector('#courseForm [name="title"]').value = course.title || '';
+                document.querySelector('#courseForm [name="room"]').value = course.room || '';
+                document.querySelector('#courseForm [name="capacity"]').value = course.capacity || '';
+                if (course.scheduledAt) {
+                    document.querySelector('#courseForm [name="scheduledAt"]').value = course.scheduledAt.substring(0, 16);
+                }
+                document.getElementById('courseForm').dataset.editId = id;
+            } catch (err) {
+                showToast('Erreur: ' + err.message, 'error');
+            }
+        }
+
+        // Delete course
+        async function deleteCourse(id) {
+            if (!confirm('Supprimer ce cours ?')) return;
+            try {
+                await request('DELETE', '/courses/' + id);
+                showToast('Cours supprimé');
+                loadMyCourses();
+            } catch (err) {
+                showToast('Erreur: ' + err.message, 'error');
+            }
+        }
+
+        // Edit program
+        async function editProgram(id) {
+            try {
+                const program = await request('GET', '/programs/' + id);
+                openModal('programModal');
+                document.querySelector('#programForm [name="name"]').value = program.name || '';
+                document.querySelector('#programForm [name="objective"]').value = program.objective || '';
+                document.querySelector('#programForm [name="durationWeeks"]').value = program.durationWeeks || '';
+                document.querySelector('#programForm [name="description"]').value = program.description || '';
+                document.getElementById('programForm').dataset.editId = id;
+            } catch (err) {
+                showToast('Erreur: ' + err.message, 'error');
+            }
+        }
+
+        // Assign program to member
+        async function assignProgram(programId) {
+            assignProgramId = programId;
+            try {
+                cachedMembers = await request('GET', '/members');
+                populateAssignSelect(cachedMembers);
+                openModal('assignModal');
+            } catch (err) {
+                showToast('Erreur: ' + err.message, 'error');
+            }
+        }
+
+        function populateAssignSelect(list) {
+            const select = document.getElementById('assignMemberSelect');
+            select.innerHTML = list.map(m => `<option value="${m.id}">${m.firstName} ${m.lastName} - ${m.email || ''}</option>`).join('');
+        }
+
+        async function confirmAssignProgram() {
+            const select = document.getElementById('assignMemberSelect');
+            const memberId = parseInt(select.value);
+            if (!assignProgramId || !memberId) { showToast('Sélectionnez un membre', 'error'); return; }
+            try {
+                await request('POST', '/member-programs', { memberId, programId: assignProgramId });
+                showToast('Programme assigné avec succès!');
+                closeModal('assignModal');
+                loadMyPrograms();
+            } catch (err) {
+                showToast('Erreur: ' + err.message, 'error');
+            }
+        }
+
+        // Initial load
+        loadDashboard();
+    </script>
+</body>
+</html>
+

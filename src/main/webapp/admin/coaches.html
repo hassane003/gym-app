@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Coaches - Admin</title>
+  <script src="common.js"></script>
+  <style> body{font-family:Arial;padding:20px} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ddd;padding:8px} th{background:#f5f5f5} </style>
+</head>
+<body>
+  <h1>Coaches</h1>
+  <div id="message" style="color:green"></div>
+  <button onclick="loadCoaches()">Refresh</button>
+  <button onclick="showCreate()">Create Coach</button>
+  <div id="form" style="margin-top:10px"></div>
+  <div id="list" style="margin-top:10px"></div>
+
+  <script>
+    async function loadCoaches(){
+      if(!ensureAuth()) return;
+      try{
+        const items = await request('GET','/coaches');
+        const list = document.getElementById('list');
+        if(items.length===0) list.innerHTML='<p>No coaches</p>';
+        else{
+          let html='<table><tr><th>ID</th><th>Name</th><th>Specialty</th><th>Available</th><th>Actions</th></tr>';
+          for(const p of items){
+            html += `<tr><td>${p.id}</td><td>${p.firstName} ${p.lastName}</td><td>${p.specialty||''}</td><td>${p.available}</td><td><button onclick="edit(${p.id})">Edit</button> <button onclick="del(${p.id})">Delete</button></td></tr>`;
+          }
+          html += '</table>';
+          list.innerHTML=html;
+        }
+      }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    function showCreate(){
+      const f=document.getElementById('form');
+      f.innerHTML=`<h3>Create Coach</h3>
+        <label>First: <input id='first'/></label>
+        <label>Last: <input id='last'/></label>
+        <label>Specialty: <input id='specialty'/></label>
+        <button onclick='create()'>Create</button>`;
+    }
+
+    async function create(){
+      if(!ensureAuth()) return;
+      const body={ firstName:document.getElementById('first').value, lastName:document.getElementById('last').value, specialty:document.getElementById('specialty').value };
+      try{
+        const res = await request('POST','/coaches', body);
+        showMessage('Created id '+res.id);
+        loadCoaches();
+      }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    async function edit(id){
+      if(!ensureAuth()) return;
+      try{
+        const res = await request('GET','/coaches/'+id);
+        const p = res;
+        const f=document.getElementById('form');
+        f.innerHTML=`<h3>Edit Coach ${p.id}</h3>
+          <label>First: <input id='efirst' value='${p.firstName}'/></label>
+          <label>Last: <input id='elast' value='${p.lastName}'/></label>
+          <label>Specialty: <input id='especialty' value='${p.specialty||''}'/></label>
+          <label>Available: <input id='eavailable' type='checkbox' ${p.available? 'checked':''}/></label>
+          <button onclick='update(${p.id})'>Save</button>`;
+      }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    async function update(id){
+      if(!ensureAuth()) return;
+      const body = { firstName:document.getElementById('efirst').value, lastName:document.getElementById('elast').value, specialty:document.getElementById('especialty').value, available:document.getElementById('eavailable').checked };
+      try{
+        await request('PUT','/coaches/'+id, body);
+        showMessage('Updated'); loadCoaches();
+      }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    async function del(id){
+      if(!ensureAuth()) return;
+      if(!confirm('Delete coach '+id)) return;
+      try{ await request('DELETE','/coaches/'+id); showMessage('Deleted'); loadCoaches(); }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    if(ensureAuth()) loadCoaches();
+  </script>
+</body>
+</html>

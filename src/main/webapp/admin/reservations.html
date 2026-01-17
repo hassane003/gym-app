@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Reservations - Admin</title>
+  <script src="common.js"></script>
+  <style> body{font-family:Arial;padding:20px} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ddd;padding:8px} th{background:#f5f5f5} </style>
+</head>
+<body>
+  <h1>Reservations</h1>
+  <div id="message" style="color:green"></div>
+  <button onclick="loadRes()">Refresh</button>
+  <button onclick="showReserve()">Reserve</button>
+  <div id="form" style="margin-top:10px"></div>
+  <div id="list" style="margin-top:10px"></div>
+  <script>
+    async function loadRes(){ if(!ensureAuth()) return; try{ const items = await request('GET','/reservations'); const list=document.getElementById('list'); if(items.length===0) list.innerHTML='<p>No reservations</p>'; else{ let html='<table><tr><th>ID</th><th>Course</th><th>Member</th><th>Reserved At</th><th>Status</th></tr>'; for(const s of items){ html+=`<tr><td>${s.id}</td><td>${s.course? s.course.title:''}</td><td>${s.member? s.member.firstName+' '+s.member.lastName:''}</td><td>${s.reservedAt||''}</td><td>${s.status||''}</td></tr>`; } html+='</table>'; list.innerHTML=html; } }catch(e){ showMessage('Error: '+e.message); } }
+    function showReserve(){ const f=document.getElementById('form'); f.innerHTML=`<h3>Reserve</h3><label>Course ID: <input id='courseId' type='number'/></label><label>Member ID: <input id='memberId' type='number'/></label><button onclick='reserve()'>Reserve</button>`; }
+    async function reserve(){ if(!ensureAuth()) return; const body={ courseId:parseInt(document.getElementById('courseId').value), memberId:parseInt(document.getElementById('memberId').value) }; try{ const res = await request('POST','/reservations', body); if(res && res.id) showMessage('Reserved id '+res.id); else showMessage('Added to waitlist'); loadRes(); }catch(e){ showMessage('Error: '+e.message); } }
+    if(ensureAuth()) loadRes();
+  </script>
+</body>
+</html>

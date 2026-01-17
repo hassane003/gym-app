@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Waitlist - Admin</title>
+  <script src="common.js"></script>
+  <style> body{font-family:Arial;padding:20px} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ddd;padding:8px} th{background:#f5f5f5} </style>
+</head>
+<body>
+  <h1>Waitlist</h1>
+  <div id="message" style="color:green"></div>
+  <label>Course ID: <input id="courseId"/></label>
+  <button onclick="loadWait()">Load</button>
+  <div id="list" style="margin-top:10px"></div>
+  <script>
+    async function loadWait(){ if(!ensureAuth()) return; const cid=parseInt(document.getElementById('courseId').value); if(!cid){ showMessage('Enter course id'); return;} try{ const items = await request('GET','/waitlist/course/'+cid); const list=document.getElementById('list'); if(items.length===0) list.innerHTML='<p>No entries</p>'; else{ let html='<table><tr><th>ID</th><th>Member</th><th>Created</th><th>Actions</th></tr>'; for(const s of items){ html+=`<tr><td>${s.id}</td><td>${s.member? s.member.firstName+' '+s.member.lastName:''}</td><td>${s.createdAt||''}</td><td><button onclick="remove(${s.id})">Remove</button></td></tr>`; } html+='</table>'; list.innerHTML=html; } }catch(e){ showMessage('Error: '+e.message); } }
+    async function remove(id){ if(!ensureAuth()) return; try{ await request('DELETE','/waitlist/'+id); showMessage('Removed'); loadWait(); }catch(e){ showMessage('Error: '+e.message); } }
+  </script>
+</body>
+</html>

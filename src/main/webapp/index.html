@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>GYM_APP - Home</title>
+  <script>
+    // Redirect to admin login using the application context
+    (function(){
+      var parts = window.location.pathname.split('/');
+      var base = (parts.length>1 && parts[1]) ? ('/' + parts[1]) : '';
+      window.location.replace(base + '/admin/login.html');
+    })();
+  </script>
+</head>
+<body>
+  <p>Redirecting to login...</p>
+  <p>If not redirected, <a id="loginLink" href="admin/login.html">click here</a>.</p>
+</body>
+</html>

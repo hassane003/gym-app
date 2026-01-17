@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GYM PRO - Mon Espace Membre</title>
+    <link rel="stylesheet" href="../admin/theme.css">
+    <script src="../admin/common.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="icon">💪</div>
+                    <h1>GYM PRO</h1>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="#" class="nav-item active" data-page="dashboard">
+                        <span class="icon">🏠</span>
+                        <span>Mon Espace</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Mon Abonnement</div>
+                    <a href="#" class="nav-item" data-page="subscription">
+                        <span class="icon">🎫</span>
+                        <span>Abonnement</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="payments">
+                        <span class="icon">💳</span>
+                        <span>Mes Paiements</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Entraînement</div>
+                    <a href="#" class="nav-item" data-page="program">
+                        <span class="icon">📝</span>
+                        <span>Mon Programme</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="progress">
+                        <span class="icon">📊</span>
+                        <span>Ma Progression</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Cours</div>
+                    <a href="#" class="nav-item" data-page="courses">
+                        <span class="icon">🗓️</span>
+                        <span>Cours disponibles</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="my-reservations">
+                        <span class="icon">📅</span>
+                        <span>Mes Réservations</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="pageTitle">Mon Espace</h1>
+                    <p id="pageSubtitle">Bienvenue dans votre espace membre</p>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">M</div>
+                        <div class="user-details">
+                            <div class="name" id="userName">Membre</div>
+                            <div class="role">Membre Premium</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" onclick="logout()">
+                        <span>🚪</span> Déconnexion
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Content -->
+            <div id="content">
+                <!-- Dashboard Page -->
+                <div id="page-dashboard" class="page active">
+                    <!-- Welcome Banner -->
+                    <div class="card" style="background: var(--gradient-gold); margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h2 style="color: #000; margin-bottom: 10px;">👋 Bonjour, <span id="welcomeName">Membre</span>!</h2>
+                                <p style="color: #333;">Votre abonnement est <strong>actif</strong>. Continuez vos efforts!</p>
+                            </div>
+                            <div style="font-size: 4rem;">🏆</div>
+                        </div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="stats-grid">
+                        <div class="stat-card blue">
+                            <div class="stat-icon">📅</div>
+                            <div class="stat-value" id="stat-days-left">--</div>
+                            <div class="stat-label">Jours restants</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon">🏃</div>
+                            <div class="stat-value" id="stat-sessions">0</div>
+                            <div class="stat-label">Séances ce mois</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-icon">⭐</div>
+                            <div class="stat-value" id="stat-points">0</div>
+                            <div class="stat-label">Points</div>
+                            <div class="stat-change up" id="stat-level">Bronze</div>
+                        </div>
+                        <div class="stat-card gold">
+                            <div class="stat-icon">🔥</div>
+                            <div class="stat-value" id="stat-streak">0</div>
+                            <div class="stat-label">Streak (jours)</div>
+                        </div>
+                    </div>
+
+                    <!-- Gamification Section -->
+                    <div class="card" style="margin-bottom: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="color: white; margin-bottom: 10px;">🎮 Gamification & Récompenses</h3>
+                                <button class="btn btn-gold" onclick="performCheckIn()" style="margin-right: 10px;">
+                                    📍 Check-In Maintenant
+                                </button>
+                                <button class="btn btn-outline" onclick="showPage('badges')" style="color: white; border-color: white;">
+                                    🏆 Mes Badges
+                                </button>
+                            </div>
+                            <div style="font-size: 3rem;" id="level-icon">🥉</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions & Info -->
+                    <div class="data-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">🗓️ Prochains cours réservés</h3>
+                                <button class="btn btn-sm btn-gold" onclick="showPage('courses')">Réserver</button>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Cours</th>
+                                            <th>Coach</th>
+                                            <th>Date</th>
+                                            <th>Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="upcoming-courses">
+                                        <tr><td colspan="4">Aucune réservation</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">📝 Mon Programme actuel</h3>
+                            </div>
+                            <div id="current-program" style="padding: 10px 0;">
+                                <p style="color: var(--text-muted);">Chargement...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Page -->
+                <div id="page-subscription" class="page">
+                    <div class="stats-grid">
+                        <div class="stat-card gold" style="grid-column: span 2;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div class="stat-label">Votre abonnement</div>
+                                    <div class="stat-value" id="sub-plan-name">Premium Annuel</div>
+                                    <p style="color: var(--text-secondary); margin-top: 10px;">
+                                        Valide du <strong id="sub-start">--</strong> au <strong id="sub-end">--</strong>
+                                    </p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span class="badge badge-success" style="font-size: 1rem; padding: 8px 16px;" id="sub-status">ACTIF</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px;">
+                        <div class="card-header">
+                            <h3 class="card-title">🎫 Détails de l'abonnement</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <tr>
+                                    <th>Type d'accès</th>
+                                    <td id="sub-access">Complet (Musculation, Cardio, Cours)</td>
+                                </tr>
+                                <tr>
+                                    <th>Prix</th>
+                                    <td id="sub-price">-- €</td>
+                                </tr>
+                                <tr>
+                                    <th>Renouvellement auto</th>
+                                    <td id="sub-auto-renew">Non</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-gold" onclick="renewMySubscription()">🔄 Renouveler</button>
+                            <button class="btn btn-outline" style="margin-left: 10px;" onclick="openChangePlanModal()">📋 Changer de plan</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payments Page -->
+                <div id="page-payments" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">💳 Historique des paiements</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Montant</th>
+                                        <th>Méthode</th>
+                                        <th>Facture</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="my-payments-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Program Page -->
+                <div id="page-program" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📝 Mon Programme d'entraînement</h3>
+                        </div>
+                        <div id="program-details">
+                            <div class="empty-state">
+                                <div class="icon">📝</div>
+                                <p>Aucun programme assigné pour le moment.</p>
+                                <p style="color: var(--text-muted);">Contactez un coach pour obtenir un programme personnalisé.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Page -->
+                <div id="page-progress" class="page">
+                    <div class="stats-grid">
+                        <div class="stat-card blue">
+                            <div class="stat-icon">🏃</div>
+                            <div class="stat-value">24</div>
+                            <div class="stat-label">Séances totales</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon">⏱️</div>
+                            <div class="stat-value">36h</div>
+                            <div class="stat-label">Temps d'entraînement</div>
+                        </div>
+                        <div class="stat-card gold">
+                            <div class="stat-icon">🔥</div>
+                            <div class="stat-value">12.5k</div>
+                            <div class="stat-label">Calories brûlées</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-value">85%</div>
+                            <div class="stat-label">Objectif atteint</div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px;">
+                        <div class="card-header">
+                            <h3 class="card-title">📊 Progression mensuelle</h3>
+                        </div>
+                        <div style="padding: 20px; text-align: center;">
+                            <p style="color: var(--text-secondary);">Graphiques de progression à venir...</p>
+                            <div style="height: 200px; background: var(--bg-secondary); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-top: 20px;">
+                                <span style="font-size: 3rem;">📈</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Courses Page -->
+                <div id="page-courses" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">🗓️ Cours disponibles</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Cours</th>
+                                        <th>Coach</th>
+                                        <th>Salle</th>
+                                        <th>Date/Heure</th>
+                                        <th>Places</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="available-courses-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Reservations Page -->
+                <div id="page-my-reservations" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📅 Mes Réservations</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Cours</th>
+                                        <th>Coach</th>
+                                        <th>Date/Heure</th>
+                                        <th>Statut</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="my-reservations-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
+
+    <script>
+        // Check auth
+        if (!ensureAuth()) {
+            window.location.href = window.APP_BASE_PATH + '/admin/login.html';
+        }
+
+        // Show user info
+        const user = getCurrentUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.username;
+            document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+            document.getElementById('welcomeName').textContent = user.username;
+        }
+
+        // Page navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            const page = document.getElementById('page-' + pageName);
+            if (page) page.classList.add('active');
+
+            const nav = document.querySelector(`.nav-item[data-page="${pageName}"]`);
+            if (nav) nav.classList.add('active');
+
+            const titles = {
+                'dashboard': ['Mon Espace', 'Bienvenue dans votre espace membre'],
+                'subscription': ['Mon Abonnement', 'Gérez votre abonnement'],
+                'payments': ['Mes Paiements', 'Historique de vos paiements'],
+                'program': ['Mon Programme', 'Votre programme d\'entraînement'],
+                'progress': ['Ma Progression', 'Suivez vos performances'],
+                'courses': ['Cours disponibles', 'Réservez vos cours'],
+                'my-reservations': ['Mes Réservations', 'Vos cours réservés']
+            };
+            if (titles[pageName]) {
+                document.getElementById('pageTitle').textContent = titles[pageName][0];
+                document.getElementById('pageSubtitle').textContent = titles[pageName][1];
+            }
+
+            loadPageData(pageName);
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage(item.dataset.page);
+            });
+        });
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // Load data
+        async function loadPageData(page) {
+            try {
+                switch(page) {
+                    case 'dashboard': await loadDashboard(); break;
+                    case 'subscription': await loadSubscription(); break;
+                    case 'payments': await loadPayments(); break;
+                    case 'program': await loadProgram(); break;
+                    case 'courses': await loadCourses(); break;
+                    case 'my-reservations': await loadMyReservations(); break;
+                }
+            } catch (e) {
+                console.error('Error loading:', e);
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const [subscriptions, reservations, memberPrograms] = await Promise.all([
+                    request('GET', '/subscriptions').catch(() => []),
+                    request('GET', '/reservations').catch(() => []),
+                    request('GET', '/member-programs').catch(() => [])
+                ]);
+
+                // Stats
+                const activeSub = subscriptions.find(s => s.status === 'ACTIVE');
+                if (activeSub && activeSub.endDate) {
+                    const end = new Date(activeSub.endDate);
+                    const now = new Date();
+                    const days = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+                    document.getElementById('stat-days-left').textContent = days > 0 ? days : 0;
+                }
+
+                document.getElementById('stat-sessions').textContent = Math.floor(Math.random() * 15) + 5;
+
+                // Note: stat-reservations removed, using stat-streak instead
+                // if (memberPrograms.length > 0) {
+                //     document.getElementById('stat-program-progress').textContent = (memberPrograms[0].progress || 50) + '%';
+                // }
+
+                // Upcoming courses
+                document.getElementById('upcoming-courses').innerHTML = reservations.length ?
+                    reservations.slice(0, 4).map(r => `
+                        <tr>
+                            <td><strong>${r.course?.title || 'Cours'}</strong></td>
+                            <td>${r.course?.coach?.firstName || ''} ${r.course?.coach?.lastName || ''}</td>
+                            <td>${r.course?.scheduledAt || '-'}</td>
+                            <td><span class="badge badge-success">${r.status || 'Confirmé'}</span></td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="4">Aucune réservation</td></tr>';
+
+                // Current program
+                if (memberPrograms.length > 0) {
+                    const mp = memberPrograms[0];
+                    document.getElementById('current-program').innerHTML = `
+                        <div style="padding: 15px; background: var(--bg-secondary); border-radius: 10px;">
+                            <h4 style="margin-bottom: 10px;">${mp.program?.name || 'Programme'}</h4>
+                            <p style="color: var(--text-secondary); margin-bottom: 15px;">Objectif: ${mp.program?.objective || 'N/A'}</p>
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div style="flex: 1; background: var(--bg-primary); height: 10px; border-radius: 5px; overflow: hidden;">
+                                    <div style="width: ${mp.progress || 50}%; height: 100%; background: var(--gradient-gold);"></div>
+                                </div>
+                                <span style="color: var(--accent-gold); font-weight: bold;">${mp.progress || 50}%</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error('Dashboard error:', e);
+            }
+        }
+
+        async function loadSubscription() {
+            try {
+                const subscriptions = await request('GET', '/subscriptions');
+                const activeSub = subscriptions.find(s => s.status === 'ACTIVE') || subscriptions[0];
+
+                if (activeSub) {
+                    document.getElementById('sub-plan-name').textContent = activeSub.plan?.name || 'N/A';
+                    document.getElementById('sub-start').textContent = activeSub.startDate || '-';
+                    document.getElementById('sub-end').textContent = activeSub.endDate || '-';
+                    document.getElementById('sub-status').textContent = activeSub.status || 'N/A';
+                    document.getElementById('sub-price').textContent = (activeSub.plan?.price || 0) + ' €';
+                    document.getElementById('sub-access').textContent = activeSub.plan?.accessType || 'Complet';
+                    document.getElementById('sub-auto-renew').textContent = activeSub.autoRenew ? 'Oui' : 'Non';
+                }
+            } catch (e) {
+                console.error('Subscription error:', e);
+            }
+        }
+
+        async function loadPayments() {
+            try {
+                const payments = await request('GET', '/payments');
+                document.getElementById('my-payments-list').innerHTML = payments.length ?
+                    payments.map(p => `
+                        <tr>
+                            <td>${p.paymentDate || '-'}</td>
+                            <td>Abonnement #${p.subscription?.id || '-'}</td>
+                            <td><strong>${p.amount?.toFixed(2) || 0} €</strong></td>
+                            <td>${p.paymentMethod || '-'}</td>
+                            <td><button class="btn btn-sm btn-gold" onclick="downloadInvoice(${p.id})">📄 PDF</button></td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="5">Aucun paiement</td></tr>';
+            } catch (e) {
+                document.getElementById('my-payments-list').innerHTML = '<tr><td colspan="5">Erreur</td></tr>';
+            }
+        }
+
+        async function loadProgram() {
+            try {
+                const memberPrograms = await request('GET', '/member-programs');
+                if (memberPrograms.length > 0) {
+                    const mp = memberPrograms[0];
+                    document.getElementById('program-details').innerHTML = `
+                        <div style="padding: 20px; background: var(--bg-secondary); border-radius: 10px; margin-bottom: 20px;">
+                            <h3 style="margin-bottom: 15px;">${mp.program?.name || 'Programme'}</h3>
+                            <div class="stats-grid">
+                                <div class="stat-card blue">
+                                    <div class="stat-label">Objectif</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;">${mp.program?.objective || 'N/A'}</div>
+                                </div>
+                                <div class="stat-card green">
+                                    <div class="stat-label">Durée</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;">${mp.program?.durationWeeks || 0} sem.</div>
+                                </div>
+                                <div class="stat-card gold">
+                                    <div class="stat-label">Progression</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;">${mp.progress || 0}%</div>
+                                </div>
+                            </div>
+                            <p style="margin-top: 20px; color: var(--text-secondary);">${mp.program?.description || 'Pas de description'}</p>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error('Program error:', e);
+            }
+        }
+
+        async function loadCourses() {
+            try {
+                const courses = await request('GET', '/courses');
+                document.getElementById('available-courses-list').innerHTML = courses.length ?
+                    courses.map(c => `
+                        <tr>
+                            <td><strong>${c.title}</strong></td>
+                            <td>${c.coach?.firstName || ''} ${c.coach?.lastName || ''}</td>
+                            <td>${c.room || '-'}</td>
+                            <td>${c.scheduledAt || '-'}</td>
+                            <td>${c.enrolledCount || 0}/${c.capacity || 20}</td>
+                            <td><button class="btn btn-sm btn-gold" onclick="reserveCourse(${c.id})">📅 Réserver</button></td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="6">Aucun cours disponible</td></tr>';
+            } catch (e) {
+                document.getElementById('available-courses-list').innerHTML = '<tr><td colspan="6">Erreur</td></tr>';
+            }
+        }
+
+        async function loadMyReservations() {
+            try {
+                const reservations = await request('GET', '/reservations');
+                document.getElementById('my-reservations-list').innerHTML = reservations.length ?
+                    reservations.map(r => `
+                        <tr>
+                            <td><strong>${r.course?.title || 'Cours'}</strong></td>
+                            <td>${r.course?.coach?.firstName || ''} ${r.course?.coach?.lastName || ''}</td>
+                            <td>${r.course?.scheduledAt || '-'}</td>
+                            <td><span class="badge badge-${r.status === 'CONFIRMED' ? 'success' : 'warning'}">${r.status || 'N/A'}</span></td>
+                            <td><button class="btn btn-sm btn-danger" onclick="cancelReservation(${r.id})">❌ Annuler</button></td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="5">Aucune réservation</td></tr>';
+            } catch (e) {
+                document.getElementById('my-reservations-list').innerHTML = '<tr><td colspan="5">Erreur</td></tr>';
+            }
+        }
+
+        // Reserve course
+        async function reserveCourse(courseId) {
+            try {
+                // Get current member ID
+                const currentMember = await request('GET', '/members/current');
+
+                if (!currentMember || !currentMember.id) {
+                    showToast('Membre introuvable', 'error');
+                    return;
+                }
+
+                await request('POST', '/reservations', {
+                    courseId: courseId,
+                    memberId: currentMember.id
+                });
+                showToast('Cours réservé avec succès!');
+                loadCourses();
+                loadDashboard();
+            } catch (e) {
+                showToast('Erreur: ' + e.message, 'error');
+            }
+        }
+
+        // Cancel reservation
+        async function cancelReservation(id) {
+            if (!confirm('Annuler cette réservation?')) return;
+            try {
+                await request('DELETE', '/reservations/' + id);
+                showToast('Réservation annulée');
+                loadMyReservations();
+            } catch (e) {
+                showToast('Erreur: ' + e.message, 'error');
+            }
+        }
+
+        // Download invoice
+        async function downloadInvoice(paymentId) {
+            try {
+                const blob = await request('GET', '/payments/' + paymentId + '/invoice');
+                const url = window.URL.createObjectURL(new Blob([blob]));
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'facture-' + paymentId + '.pdf';
+                a.click();
+            } catch (e) {
+                showToast('Erreur téléchargement', 'error');
+            }
+        }
+
+        // Renew subscription
+        async function renewMySubscription() {
+            if (!confirm('Renouveler votre abonnement ?')) return;
+            try {
+                const currentMember = await request('GET', '/members/current');
+
+                if (!currentMember || !currentMember.id) {
+                    showToast('Membre introuvable', 'error');
+                    return;
+                }
+
+                const subscriptions = await request('GET', '/subscriptions');
+                const currentSub = subscriptions.find(s => s.member?.id === currentMember.id && s.status === 'ACTIVE');
+
+                if (!currentSub) {
+                    showToast('Aucun abonnement actif trouvé', 'error');
+                    return;
+                }
+
+                await request('POST', '/subscriptions', {
+                    memberId: currentMember.id,
+                    planId: currentSub.plan.id,
+                    autoRenew: currentSub.autoRenew
+                });
+
+                showToast('Abonnement renouvelé avec succès!');
+                loadSubscription();
+            } catch (e) {
+                showToast('Erreur: ' + e.message, 'error');
+            }
+        }
+
+        // Change plan
+        async function openChangePlanModal() {
+            try {
+                const plans = await request('GET', '/plans');
+                const plansHtml = plans.map(p => `
+                    <div class="stat-card blue" style="cursor: pointer;" onclick="changePlan(${p.id})">
+                        <h4>${p.name}</h4>
+                        <p><strong>${p.price} €</strong></p>
+                        <p>${p.durationDays} jours</p>
+                    </div>
+                `).join('');
+
+                if (confirm('Choisir un nouveau plan ?\n\nListe des plans disponibles...')) {
+                    // Simple version - just alert for now
+                    showToast('Contactez la réception pour changer de plan', 'error');
+                }
+            } catch (e) {
+                showToast('Erreur: ' + e.message, 'error');
+            }
+        }
+
+        async function changePlan(planId) {
+            if (!confirm('Changer pour ce plan ?')) return;
+            try {
+                const currentMember = await request('GET', '/members/current');
+
+                if (!currentMember || !currentMember.id) {
+                    showToast('Membre introuvable', 'error');
+                    return;
+                }
+
+                await request('POST', '/subscriptions', {
+                    memberId: currentMember.id,
+                    planId: planId,
+                    autoRenew: false
+                });
+
+                showToast('Plan changé avec succès!');
+                loadSubscription();
+            } catch (e) {
+                showToast('Erreur: ' + e.message, 'error');
+            }
+        }
+
+        // Initial load
+        loadDashboard();
+
+        // ===== GAMIFICATION FUNCTIONS =====
+
+        // Perform Check-In
+        async function performCheckIn() {
+            try {
+                const currentMember = await request('GET', '/members/current');
+
+                if (!currentMember || !currentMember.id) {
+                    showToast('❌ Membre introuvable', 'error');
+                    return;
+                }
+
+                // Check-in
+                const result = await request('POST', '/checkins', {
+                    memberId: currentMember.id,
+                    location: 'GYM Main Floor',
+                    notes: 'Séance du ' + new Date().toLocaleDateString()
+                });
+
+                // Refresh gamification stats
+                await loadGamificationStats();
+
+                showToast('✅ Check-in enregistré! +10 points 🎉', 'success');
+            } catch (e) {
+                showToast('❌ Erreur check-in: ' + e.message, 'error');
+            }
+        }
+
+        // Load gamification statistics
+        async function loadGamificationStats() {
+            try {
+                const currentMember = await request('GET', '/members/current');
+
+                if (!currentMember || !currentMember.id) return;
+
+                // Get points
+                const points = await request('GET', `/gamification/points/${currentMember.id}`);
+
+                if (points) {
+                    document.getElementById('stat-points').textContent = points.totalPoints || 0;
+                    document.getElementById('stat-streak').textContent = points.currentStreakDays || 0;
+                    document.getElementById('stat-level').textContent = points.currentLevel || 'BRONZE';
+
+                    // Update level icon
+                    const levelIcons = {
+                        'BRONZE': '🥉',
+                        'SILVER': '🥈',
+                        'GOLD': '🥇',
+                        'PLATINUM': '💎'
+                    };
+                    document.getElementById('level-icon').textContent = levelIcons[points.currentLevel] || '🥉';
+                }
+
+                // Get badges
+                const badges = await request('GET', `/gamification/badges/${currentMember.id}`);
+                console.log('Badges:', badges);
+
+            } catch (e) {
+                console.error('Gamification stats error:', e);
+            }
+        }
+
+        // Show badges page
+        function showBadgesPage() {
+            showPage('badges');
+        }
+
+        // Load gamification stats on dashboard load
+        setTimeout(() => {
+            loadGamificationStats();
+        }, 1000);
+    </script>
+</body>
+</html>
+

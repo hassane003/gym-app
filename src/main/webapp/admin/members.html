@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Members - Admin</title>
+  <script src="common.js"></script>
+  <style> body{font-family:Arial;padding:20px} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ddd;padding:8px} th{background:#f5f5f5} </style>
+</head>
+<body>
+  <h1>Members</h1>
+  <div id="message" style="color:green"></div>
+  <button onclick="loadMembers()">Refresh</button>
+  <button onclick="showCreate()">Create Member</button>
+  <div id="form" style="margin-top:10px"></div>
+  <div id="list" style="margin-top:10px"></div>
+
+  <script>
+    async function loadMembers(){
+      if(!ensureAuth()) return;
+      try{
+        const members = await request('GET','/members');
+        const list = document.getElementById('list');
+        if(members.length===0) list.innerHTML='<p>No members</p>';
+        else{
+          let html='<table><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Actions</th></tr>';
+          for(const m of members){
+            html += `<tr><td>${m.id}</td><td>${m.firstName} ${m.lastName}</td><td>${m.email}</td><td>${m.phone||''}</td><td>${m.status||''}</td><td><button onclick="edit(${m.id})">Edit</button> <button onclick="del(${m.id})">Delete</button></td></tr>`;
+          }
+          html += '</table>';
+          list.innerHTML=html;
+        }
+      }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    function showCreate(){
+      const f=document.getElementById('form');
+      f.innerHTML=`<h3>Create Member</h3>
+        <label>First: <input id='first' required/></label>
+        <label>Last: <input id='last' required/></label>
+        <label>Email: <input id='email' type='email' required/></label>
+        <label>Phone: <input id='phone' pattern='[0-9+\- ]*'/></label>
+        <button onclick='create()'>Create</button>`;
+    }
+
+    async function create(){
+      if(!ensureAuth()) return;
+      const first=document.getElementById('first').value; const last=document.getElementById('last').value; const email=document.getElementById('email').value;
+      if(!first||!last||!email){ showMessage('Please fill required fields'); return; }
+      const body={ firstName:first, lastName:last, email:email, phone:document.getElementById('phone').value };
+      try{
+        const res = await request('POST','/members', body);
+        showMessage('Created id '+res.id);
+        loadMembers();
+      }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    async function edit(id){
+      if(!ensureAuth()) return;
+      try{
+        const res = await request('GET','/members/'+id);
+        const m = res;
+        const f=document.getElementById('form');
+        f.innerHTML=`<h3>Edit Member ${m.id}</h3>
+          <label>First: <input id='efirst' value='${m.firstName}' required/></label>
+          <label>Last: <input id='elast' value='${m.lastName}' required/></label>
+          <label>Email: <input id='eemail' type='email' value='${m.email}' required/></label>
+          <label>Phone: <input id='ephone' pattern='[0-9+\- ]*' value='${m.phone||''}'/></label>
+          <label>Status: <input id='estatus' value='${m.status||''}'/></label>
+          <button onclick='update(${m.id})'>Save</button>`;
+      }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    async function update(id){
+      if(!ensureAuth()) return;
+      const first=document.getElementById('efirst').value; const last=document.getElementById('elast').value; const email=document.getElementById('eemail').value;
+      if(!first||!last||!email){ showMessage('Please fill required fields'); return; }
+      const body = { firstName:first, lastName:last, email:email, phone:document.getElementById('ephone').value, status:document.getElementById('estatus').value };
+      try{
+        await request('PUT','/members/'+id, body);
+        showMessage('Updated'); loadMembers();
+      }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    async function del(id){
+      if(!ensureAuth()) return;
+      if(!confirm('Delete member '+id)) return;
+      try{ await request('DELETE','/members/'+id); showMessage('Deleted'); loadMembers(); }catch(e){ showMessage('Error: '+e.message); }
+    }
+
+    // initial load
+    if(ensureAuth()) loadMembers();
+  </script>
+</body>
+</html>

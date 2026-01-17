@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Subscriptions - Admin</title>
+  <script src="common.js"></script>
+  <style> body{font-family:Arial;padding:20px} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ddd;padding:8px} th{background:#f5f5f5} </style>
+</head>
+<body>
+  <h1>Subscriptions</h1>
+  <div id="message" style="color:green"></div>
+  <button onclick="loadSubs()">Refresh</button>
+  <button onclick="showCreate()">Create Subscription</button>
+  <div id="form" style="margin-top:10px"></div>
+  <div id="list" style="margin-top:10px"></div>
+  <script>
+    async function loadSubs(){ if(!ensureAuth()) return; try{ const items = await request('GET','/subscriptions'); const list=document.getElementById('list'); if(items.length===0) list.innerHTML='<p>No subscriptions</p>'; else{ let html='<table><tr><th>ID</th><th>Member</th><th>Plan</th><th>Start</th><th>End</th><th>Status</th></tr>'; for(const s of items){ html+=`<tr><td>${s.id}</td><td>${s.member? s.member.firstName+' '+s.member.lastName:''}</td><td>${s.plan? s.plan.name:''}</td><td>${s.startDate||''}</td><td>${s.endDate||''}</td><td>${s.status||''}</td></tr>`; } html+='</table>'; list.innerHTML=html; } }catch(e){ showMessage('Error: '+e.message); } }
+    function showCreate(){ const f=document.getElementById('form'); f.innerHTML=`<h3>Create Subscription</h3><label>Member ID: <input id='memberId' type='number' required/></label><label>Plan ID: <input id='planId' type='number' required/></label><label>Start: <input id='start' type='date' required/></label><label>Auto renew: <input id='auto' type='checkbox'/></label><button onclick='create()'>Create</button>`; }
+    async function create(){ if(!ensureAuth()) return; const body={ memberId:parseInt(document.getElementById('memberId').value), planId:parseInt(document.getElementById('planId').value), startDate:document.getElementById('start').value, autoRenew:document.getElementById('auto').checked }; if(!body.memberId || !body.planId || !body.startDate){ showMessage('Please fill required fields'); return;} try{ const res = await request('POST','/subscriptions', body); showMessage('Created id '+res.id); loadSubs(); }catch(e){ showMessage('Error: '+e.message); } }
+    if(ensureAuth()) loadSubs();
+  </script>
+</body>
+</html>
